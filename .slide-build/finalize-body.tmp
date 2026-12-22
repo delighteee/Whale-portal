@@ -1,0 +1,12 @@
+const result=await finalizePresentation({
+  workspaceDir:dir,candidatePath:candidate,
+  finalPath:path.join(dir,'output','WHALE Fellowship - Design Thinking Workshop.pptx'),
+  pythonExecutable:python,
+  integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
+  layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
+  layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry'],
+  explicitTotalSlideCount:15,fontPolicy:{basis:'design',families:[family]},
+  verifyArtifactToolImport:true,
+  receiptPath:path.join(build,'validation.json')
+});
+console.log(result.finalPath ?? result);

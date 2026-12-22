@@ -1,0 +1,21 @@
+if(p.slides.items.length!==15) throw new Error('The presentation must contain exactly 15 slides');
+const candidate=path.join(build,'women-health-design-candidate.pptx');
+await (await PresentationFile.exportPptx(p)).save(candidate);
+const candidateDir=path.join(build,'women-health-design-preview');
+await fs.mkdir(candidateDir,{recursive:true});
+for(const [i,s] of p.slides.items.entries()) {
+  const png=await p.export({slide:s,format:'png',scale:1});
+  await fs.writeFile(path.join(candidateDir,'slide-'+String(i+1).padStart(2,'0')+'.png'),new Uint8Array(await png.arrayBuffer()));
+}
+const result=await finalizePresentation({
+  workspaceDir:dir,candidatePath:candidate,
+  finalPath:path.join(dir,'output','Design Thinking for Problem Solving - Women’s Health Example.pptx'),
+  pythonExecutable:python,
+  integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
+  layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
+  layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry'],
+  explicitTotalSlideCount:15,fontPolicy:{basis:'design',families:[family]},
+  verifyArtifactToolImport:true,
+  receiptPath:path.join(build,'women-health-design-validation.json')
+});
+console.log(result.finalPath ?? result);

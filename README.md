@@ -1,0 +1,34 @@
+# WHALE Fellowship Portal
+
+A Next.js App Router scaffold for the private student portal described in the [PRD](whale-fellowship-portal-prd.md).
+
+## Run locally
+
+Use Node.js 22 or newer.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Development without Supabase configuration opens a local preview with sample classes, a captioned clip and slide deck, assignments, a month and agenda calendar, and an RSVP stored in a browser cookie. The preview uses a fixed December 2026 schedule so the sample sessions stay in the same order. Advance the calendar to January to see Prototype lab. Use `npm run lint`, `npm run typecheck`, and `npm run build` to check the project.
+
+## Connect a development Supabase project
+
+1. Apply [the initial migration](supabase/migrations/20261222104852_portal_foundation.sql) in a fresh Supabase project. Copy `.env.example` to `.env.local` and enter the project URL and publishable key.
+2. Disable public signup in Supabase Auth. Create pilot users through the admin interface, then add their Auth user IDs to `cohort_memberships` and add staff IDs to `coordinators`. Set the Supabase Auth Site URL to your app origin. Update the Magic Link template to link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Use custom SMTP for a pilot.
+3. Seed a cohort, instructor, class, and test assignment using a trusted database connection. Set `published_at` on rows that fellows should see. Use IANA zone names and supply UTC instants for class times. Ensure a targeted assignment has active membership rows in `assignment_recipients` before publishing.
+4. Keep the `portal-pdfs` bucket private and grant browser roles no direct object access to it. Upload PDFs through the dashboard, then set the corresponding `slides_path` or `attachment_path`. Set `SUPABASE_SECRET_KEY` on the server so the portal can issue two-minute PDF links following a user-scoped query.
+5. Download a representative recording from Zoho Meeting. Upload the export to Mux and create a playback ID with the **signed** policy. Verify the asset and any captions in Mux before inserting a ready `class_resources` row with its signed playback ID. Set the two server-side Mux signing variables to enable 15-minute playback access. The player can request a fresh token and reopen at the previous position. Never use public playback IDs for private classes.
+
+[Supabase Next.js guide](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs) · [Zoho recording exports](https://help.zoho.com/portal/en/kb/meeting/user-guide/meetings/record-a-meeting/articles/record-a-meeting) · [Mux secure playback](https://www.mux.com/docs/guides/secure-video-playback)
+
+## Scaffold status
+
+- **Fellow portal** includes an overview, title/topic search, protected class and assignment reads, calendar, and RSVP/withdrawal. Anonymous or inactive users are redirected to sign-in. RLS filters cohort and recipient data on authenticated requests.
+- **Media** includes a user-scoped issuance route for private PDF links and signed Mux playback. The local clip illustrates the experience using sample material.
+- **Scheduling** has tables for instructor windows and date overrides. Database constraints reject overlapping scheduled sessions for the same instructor or cohort. Availability validation, impact review, and reschedule/cancel workflows are still to be implemented.
+- **Notifications** records each RSVP state change and its outbox event in one transaction. Email delivery through Resend, worker retries, and schedule-change notifications are still to be implemented.
+- **Coordinator workspace** shows the planned tools. CSV import, account provisioning, editing and publishing forms, provider webhooks, and upload flows are still to be implemented. Use the provider dashboards and trusted database access to seed a pilot environment while those tools are under development.
+
+The production build requires Supabase configuration at runtime. Sample content is only used by the development preview. Verify invite and cohort access, playback from an actual Zoho export, private PDF delivery, and token expiry in a connected test environment before using real cohort data.
