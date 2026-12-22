@@ -1,26 +1,29 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient, isDemo } from "./supabase";
+import { createClient, isDemo, supabaseIsConfigured } from "./supabase";
 import { demoAssignments, demoClasses, demoNow, demoResources } from "./demo";
 import type { Assignment, ClassSession, ClassResources } from "./types";
 
-export const getPortal = cache(async () => {
-  if (isDemo()) {
-    return { demo: true as const, now: demoNow, coordinator: true, cohort: "WHALE 2026", timeZone: "Africa/Lagos" };
-  }
+export async function hasCoordinatorRole(db: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const { data, error } = await db.from("coordinators").select("user_id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("Could not check coordinator access.");
+  return Boolean(data);
+}
 
+export const getAuthenticatedPortal = cache(async () => {
+  if (!supabaseIsConfigured()) return null;
   const db = await createClient();
   const { data, error } = await db.auth.getClaims();
-  if (error || !data?.claims.sub) redirect("/sign-in");
+  const userId = data?.claims.sub;
+  if (error || !userId) return null;
 
-  const [memberships, staff] = await Promise.all([
-    db.from("cohort_memberships").select("cohort_id").eq("user_id", data.claims.sub).eq("active", true),
-    db.from("coordinators").select("user_id").maybeSingle(),
+  const [memberships, coordinator] = await Promise.all([
+    db.from("cohort_memberships").select("cohort_id").eq("user_id", userId).eq("active", true),
+    hasCoordinatorRole(db, userId),
   ]);
-  if (memberships.error || staff.error) throw new Error("Could not check portal access.");
+  if (memberships.error) throw new Error("Could not check portal access.");
   const ids = memberships.data.map(({ cohort_id }) => cohort_id);
-  if (!ids.length && !staff.data) redirect("/sign-in?status=enrollment");
 
   const cohorts = ids.length
     ? await db.from("cohorts").select("name,time_zone").in("id", ids).order("name")
@@ -29,12 +32,23 @@ export const getPortal = cache(async () => {
   return {
     demo: false as const,
     db,
-    userId: data.claims.sub,
+    userId,
     now: new Date().toISOString(),
-    coordinator: Boolean(staff.data),
+    coordinator,
+    enrolled: ids.length > 0,
     cohort: cohorts.data.length === 1 ? cohorts.data[0].name : cohorts.data.length ? "Your cohorts" : "Coordinator",
     timeZone: cohorts.data[0]?.time_zone ?? "UTC",
   };
+});
+
+export const getPortal = cache(async () => {
+  if (isDemo()) {
+    return { demo: true as const, now: demoNow, coordinator: false, cohort: "WHALE 2026", timeZone: "Africa/Lagos" };
+  }
+  const portal = await getAuthenticatedPortal();
+  if (!portal) redirect("/sign-in");
+  if (!portal.enrolled && !portal.coordinator) redirect("/sign-in?status=enrollment");
+  return portal;
 });
 
 const classFields = "id,cohort_id,title,topic,summary,starts_at,ends_at,time_zone,status,live_url";

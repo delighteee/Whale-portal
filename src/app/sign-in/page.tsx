@@ -28,6 +28,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         </form>}
       {(status === "enrollment" || status === "sign-out-failed") &&
         <form action={signOut}><button className="text-action">Sign out</button></form>}
+      <div className="auth-options"><Link href="/coordinator/sign-in" className="inline-link">Coordinator sign-in</Link></div>
     </section>
   </main>;
 }

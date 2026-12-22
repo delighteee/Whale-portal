@@ -19,7 +19,7 @@ export function Navigation({ coordinator }: { coordinator: boolean }) {
     { href: "/calendar", label: "Calendar", icon: CalendarDays, active: path === "/calendar" },
     { href: "/assignments", label: "Assignments", icon: ClipboardList, active: path.startsWith("/assignments") },
   ];
-  if (coordinator) links.push({ href: "/coordinator", label: "Coordinator", icon: Settings2, active: path === "/coordinator" });
+  if (coordinator) links.push({ href: "/coordinator", label: "Coordinator", icon: Settings2, active: path === "/coordinator" || path.startsWith("/coordinator/") });
 
   return <nav className="portal-nav" aria-label="Portal">
     {links.map(({ href, label, mobileLabel, icon: Icon, active }) =>
@@ -35,7 +35,7 @@ export function Navigation({ coordinator }: { coordinator: boolean }) {
 export function MobileCoordinatorLink() {
   const path = usePathname();
   return <Link className="mobile-coordinator" href="/coordinator" aria-label="Coordinator"
-    aria-current={path === "/coordinator" ? "location" : undefined}>
+    aria-current={path === "/coordinator" || path.startsWith("/coordinator/") ? "location" : undefined}>
     <Settings2 size={21} aria-hidden />
   </Link>;
 }

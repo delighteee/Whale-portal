@@ -1,0 +1,87 @@
+.staff-page { max-width: 1180px; margin-inline: auto; }
+.staff-heading { margin-block: 1.65rem; }
+.staff-heading h1 { font-size: clamp(2.5rem, 5.5vw, 4.5rem); }
+.staff-nav { display: flex; flex-wrap: wrap; gap: .25rem .55rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.staff-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .4rem .69rem;
+  border-bottom: 2px solid transparent;
+  font-size: .9rem;
+  font-weight: 620;
+}
+.staff-nav a:hover { background: var(--paper-deep); }
+.staff-nav a[aria-current] { border-color: var(--accent-ink); background: var(--paper-light); }
+.staff-overview, .staff-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 1.75rem);
+}
+.staff-overview { align-items: stretch; margin-bottom: 2rem; }
+.staff-feature { min-height: 238px; }
+.staff-feature h2 { font-size: clamp(2rem, 3.6vw, 3.5rem); }
+.staff-panel { min-width: 0; padding: clamp(1rem, 2.5vw, 1.55rem); border: 1px solid var(--line); border-top: 3px solid var(--ink); background: var(--paper-light); }
+.staff-panel > p:last-child { margin-bottom: 0; }
+.staff-stack { display: grid; gap: 1.25rem; }
+.staff-tools, .staff-records, .staff-status-list { list-style: none; margin: 0; padding: 0; }
+.staff-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  background: var(--paper-light);
+}
+.staff-tools li { border-bottom: 1px solid var(--line); }
+.staff-tools li:nth-child(odd):not(:last-child) { border-right: 1px solid var(--line); }
+.staff-tools li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.staff-tools li:last-child { border-bottom: 0; }
+.staff-tools a, .staff-status-list a { display: flex; align-items: center; gap: .85rem; padding: .9rem 1rem; }
+.staff-tools a:hover, .staff-status-list a:hover { background: var(--paper-deep); }
+.staff-tools a:focus-visible, .staff-status-list a:focus-visible { outline-offset: -3px; }
+.staff-tools svg, .staff-status-list svg { flex: none; }
+.staff-tools svg:last-child, .staff-status-list svg { margin-left: auto; }
+.staff-tools strong, .staff-tools small { display: block; }
+.staff-tools small, .staff-records li > span { color: var(--ink-muted); font-size: .88rem; }
+.staff-status-list li, .staff-records li { border-top: 1px solid var(--line); }
+.staff-status-list strong { font: 700 1.6rem/1 var(--font-serif); }
+.staff-status-list a { min-height: 56px; padding-inline: 0; }
+.staff-records li { display: grid; gap: .18rem; padding-block: .8rem; overflow-wrap: anywhere; }
+.staff-records li:last-child { padding-bottom: 0; }
+.staff-records .inline-link, .staff-form .inline-link { min-height: 44px; }
+.staff-records .staff-error { color: var(--accent-ink); }
+.staff-filters { margin-bottom: .8rem; }
+.staff-form, .staff-field { display: grid; gap: .55rem; min-width: 0; }
+.staff-form { gap: .95rem; }
+.staff-form p { margin: 0; }
+.staff-form label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; font-weight: 580; }
+.staff-form label span { color: var(--ink-muted); font-size: .82rem; font-weight: 450; }
+.staff-field > label { display: block; }
+.staff-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .55rem .65rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  background: var(--paper-light);
+  color: var(--ink);
+  font: 400 1rem/1.4 var(--font-sans);
+}
+.staff-form textarea { resize: vertical; }
+.staff-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.staff-preview { overflow-wrap: anywhere; border-left: 3px solid var(--ink); padding: .85rem; background: var(--paper-deep); }
+.staff-preview strong { display: block; margin-bottom: .28rem; }
+.staff-preview p + p { margin-top: .35rem; }
+.staff-preview ul { margin-bottom: 0; padding-left: 1.35rem; }
+.staff-video { width: 100%; max-height: 360px; aspect-ratio: 16 / 9; background: var(--ink); border-radius: 4px; }
+
+@media (max-width: 780px) {
+  .staff-overview, .staff-columns, .staff-tools { grid-template-columns: minmax(0, 1fr); }
+  .staff-tools li:nth-child(odd):not(:last-child) { border-right: 0; }
+  .staff-nav { gap: .1rem .35rem; }
+  .staff-nav a { padding-inline: .45rem; }
+}
+@media (max-width: 475px) {
+  .staff-fields { grid-template-columns: minmax(0, 1fr); }
+}

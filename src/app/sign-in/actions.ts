@@ -1,24 +1,57 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient, isDemo } from "@/lib/supabase";
+import { coordinatorSignInCookie, coordinatorSignInPath } from "@/lib/sign-in";
+import { createClient, isDemo, supabaseIsConfigured } from "@/lib/supabase";
 
-export async function sendSignInLink(form: FormData) {
-  if (isDemo()) redirect("/");
+async function sendLink(form: FormData, coordinator: boolean) {
+  const path = coordinator ? coordinatorSignInPath : "/sign-in";
+  if (!coordinator && isDemo()) redirect("/");
+  if (!supabaseIsConfigured()) redirect(path);
+
   const submitted = form.get("email");
   if (typeof submitted !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submitted.trim()) || submitted.length > 254) {
-    redirect("/sign-in?status=invalid");
+    redirect(`${path}?status=invalid`);
   }
+
   const db = await createClient();
+  const store = await cookies();
+  if (coordinator) {
+    store.set(coordinatorSignInCookie, "1", {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 3600,
+    });
+  } else {
+    store.delete(coordinatorSignInCookie);
+  }
+
   await db.auth.signInWithOtp({ email: submitted.trim().toLowerCase(), options: { shouldCreateUser: false } });
-  redirect("/sign-in?status=sent");
+  redirect(`${path}?status=sent`);
+}
+
+export async function sendSignInLink(form: FormData) {
+  await sendLink(form, false);
+}
+
+export async function sendCoordinatorSignInLink(form: FormData) {
+  await sendLink(form, true);
+}
+
+async function endSession(path: string) {
+  const store = await cookies();
+  store.delete(coordinatorSignInCookie);
+  if (supabaseIsConfigured()) {
+    const db = await createClient();
+    const { error } = await db.auth.signOut({ scope: "local" });
+    if (error) redirect(`${path}?status=sign-out-failed`);
+  }
+  redirect(path);
 }
 
 export async function signOut() {
-  if (!isDemo()) {
-    const db = await createClient();
-    const { error } = await db.auth.signOut({ scope: "local" });
-    if (error) redirect("/sign-in?status=sign-out-failed");
-  }
-  redirect("/sign-in");
+  await endSession("/sign-in");
+}
+
+export async function signOutCoordinator() {
+  await endSession(coordinatorSignInPath);
 }

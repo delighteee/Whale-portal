@@ -1,10 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemo, supabaseConfig } from "@/lib/supabase";
+import { supabaseConfig, supabaseIsConfigured } from "@/lib/supabase";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (isDemo()) return response;
+  if (!supabaseIsConfigured()) return response;
 
   const { url, key } = supabaseConfig();
   const supabase = createServerClient(url, key, {
