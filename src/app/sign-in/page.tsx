@@ -19,7 +19,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
     <Brand />
     <section className="detail-card">
       <h1>Sign in</h1><p>Use the email address on your fellowship roster.</p>
-      {status && Object.hasOwn(messages, status) && <p role="status">{messages[status]}</p>}
+      {status && Object.hasOwn(messages, status) && <p role={status === "sent" ? "status" : "alert"}>{messages[status]}</p>}
       {isDemo() ? <Link href="/" className="button">Open local preview</Link> :
         <form action={sendSignInLink} className="auth-form">
           <label htmlFor="email">Enrollment email</label>
