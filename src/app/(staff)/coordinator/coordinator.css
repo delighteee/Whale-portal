@@ -42,14 +42,14 @@
 .staff-tools svg, .staff-status-list svg { flex: none; }
 .staff-tools svg:last-child, .staff-status-list svg { margin-left: auto; }
 .staff-tools strong, .staff-tools small { display: block; }
-.staff-tools small, .staff-records li > span { color: var(--ink-muted); font-size: .88rem; }
+.staff-tools small, .staff-records li > span { font-size: .88rem; }
+.staff-tools small, .staff-records li > span:not(.error-message) { color: var(--ink-muted); }
 .staff-status-list li, .staff-records li { border-top: 1px solid var(--line); }
 .staff-status-list strong { font: 700 1.6rem/1 var(--font-serif); }
 .staff-status-list a { min-height: 56px; padding-inline: 0; }
 .staff-records li { display: grid; gap: .18rem; padding-block: .8rem; overflow-wrap: anywhere; }
 .staff-records li:last-child { padding-bottom: 0; }
 .staff-records .inline-link, .staff-form .inline-link { min-height: 44px; }
-.staff-records .staff-error { color: var(--accent-ink); }
 .staff-filters { margin-bottom: .8rem; }
 .staff-form, .staff-field { display: grid; gap: .55rem; min-width: 0; }
 .staff-form { gap: .95rem; }

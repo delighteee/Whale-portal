@@ -64,10 +64,13 @@ export function RosterPreview({ cohorts }: { cohorts: string[] }) {
     <label>Roster CSV<input type="file" name="roster" accept=".csv,text/csv" required disabled={pending}
       onChange={() => setResult(undefined)} /></label>
     <button className="button" disabled={pending}>{pending ? "Checking…" : "Check roster"}</button>
-    {result && <div className="staff-preview" role="status">
-      <strong>{result.count} valid {result.count === 1 ? "record" : "records"} · {result.errors.length} {result.errors.length === 1 ? "issue" : "issues"}</strong>
-      {result.errors.length > 0 && <ul>{result.errors.slice(0, 20).map((error) => <li key={error}>{error}</li>)}
-        {result.errors.length > 20 && <li>{result.errors.length - 20} more issues.</li>}</ul>}
+    {result && <div className="staff-preview">
+      <strong role="status">{result.count} valid {result.count === 1 ? "record" : "records"}</strong>
+      {result.errors.length > 0 && <div role="alert">
+        <strong>{result.errors.length} {result.errors.length === 1 ? "issue" : "issues"}</strong>
+        <ul>{result.errors.slice(0, 20).map((error) => <li key={error}>{error}</li>)}
+          {result.errors.length > 20 && <li>{result.errors.length - 20} more issues.</li>}</ul>
+      </div>}
     </div>}
   </form>;
 }

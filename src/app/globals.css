@@ -8,6 +8,8 @@
   --ink-soft: #6b7494;
   --accent: #e8464a;
   --accent-ink: #ad2d33;
+  --error-ink: #a0222d;
+  --error-on-dark: #ffb4b9;
   --line: rgb(21 34 74 / 24%);
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-serif: "Ibarra Real Nova Variable", Georgia, serif;
@@ -26,6 +28,7 @@ h1, h2 { line-height: 1.1; }
 h1 { font: 700 clamp(2.7rem, 6vw, 5.2rem)/1 var(--font-serif); letter-spacing: -.035em; margin-bottom: .35em; }
 h2 { font: 700 1.65rem/1.1 var(--font-serif); letter-spacing: -.025em; }
 p { max-width: 67ch; color: var(--ink-muted); }
+.error-message, [role="alert"], [role="alert"] p { color: var(--error-ink); }
 .sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip-link:focus { position: fixed; top: .75rem; left: .75rem; z-index: 3; background: var(--paper); padding: .6rem; }
 
@@ -167,6 +170,7 @@ p { max-width: 67ch; color: var(--ink-muted); }
   color: var(--paper);
 }
 .recording-placeholder p { color: inherit; margin: 0; }
+.recording-placeholder [role="alert"] { color: var(--error-on-dark); }
 .recording-placeholder :focus-visible { outline-color: var(--paper); }
 .class-recording .playback-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .75rem; }
 .playback-actions p { margin: 0; }

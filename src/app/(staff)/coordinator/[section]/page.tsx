@@ -156,9 +156,9 @@ async function Notifications({ status }: { status?: string | string[] }) {
     </nav>
     {notifications.length ? <ul className="staff-records">{notifications.map((item) => <li key={item.id}>
       <strong>{notificationLabels[item.kind]} · {titles.get(item.class_id) ?? "Class"}</strong>
-      <span>{item.status === "pending" ? "Queued" : item.status === "failed" ? "Failed" : "Sent"} · {item.attempts} {item.attempts === 1 ? "attempt" : "attempts"}</span>
+      <span className={item.status === "failed" ? "error-message" : undefined}>{item.status === "pending" ? "Queued" : item.status === "failed" ? "Failed" : "Sent"} · {item.attempts} {item.attempts === 1 ? "attempt" : "attempts"}</span>
       <span><SessionDate start={item.created_at} zone="UTC" /></span>
-      {item.last_error && <span className="staff-error">{item.last_error}</span>}
+      {item.last_error && <span className="error-message">{item.last_error}</span>}
     </li>)}</ul> : <p>No email delivery records match this view.</p>}
   </StaffPanel>;
 }

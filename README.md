@@ -13,10 +13,14 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Development without Supabase configuration opens a local preview with sample classes, a captioned clip and slide deck, assignments, a month and agenda calendar, and an RSVP stored in a browser cookie. The preview uses a fixed December 2026 schedule so the sample sessions stay in the same order. Advance the calendar to January to see Prototype lab. Use `npm run lint`, `npm run typecheck`, and `npm run build` to check the project.
 
+## Deploy a sample preview on Vercel
+
+With the app linked to a Vercel project, deploy a preview using `vercel deploy --env WHALE_DEMO_MODE=1`. Sample data is available in that preview when the Supabase URL and publishable key are both unset. Production requires the Supabase configuration below.
+
 ## Connect a development Supabase project
 
-1. Apply [the initial migration](supabase/migrations/20261222104852_portal_foundation.sql) in a fresh Supabase project. Copy `.env.example` to `.env.local` and enter the project URL and publishable key.
-2. Disable public signup in Supabase Auth. Create pilot users through the admin interface, then add their Auth user IDs to `cohort_memberships` and add staff IDs to `coordinators`. Set the Supabase Auth Site URL to your app origin. Update the Magic Link template to link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Use custom SMTP for a pilot.
+1. Apply [the initial migration](supabase/migrations/20261222154522_portal_foundation.sql) in a fresh Supabase project. Copy `.env.example` to `.env.local` and enter the project URL and publishable key.
+2. Disable public signup in Supabase Auth. Create pilot users through the admin interface, then add their Auth user IDs to `cohort_memberships` and add staff IDs to `coordinators`. Set the Supabase Auth Site URL to your app origin. With the default Magic Link template, open the email link in the same browser where it was requested so the app can exchange the authorization code. If you customize the template, the app also supports `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Use custom SMTP for a pilot.
 3. Seed a cohort, instructor, class, and test assignment using a trusted database connection. Set `published_at` on rows that fellows should see. Use IANA zone names and supply UTC instants for class times. Ensure a targeted assignment has active membership rows in `assignment_recipients` before publishing.
 4. Keep the `portal-pdfs` bucket private and grant browser roles no direct object access to it. Upload PDFs through the dashboard, then set the corresponding `slides_path` or `attachment_path`. Set `SUPABASE_SECRET_KEY` on the server so the portal can issue two-minute PDF links following a user-scoped query.
 5. Download a representative recording from Zoho Meeting. Upload the export to Mux and create a playback ID with the **signed** policy. Verify the asset and any captions in Mux before inserting a ready `class_resources` row with its signed playback ID. Set the two server-side Mux signing variables to enable 15-minute playback access. The player can request a fresh token and reopen at the previous position. Never use public playback IDs for private classes.

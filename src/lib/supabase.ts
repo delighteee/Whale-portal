@@ -14,7 +14,9 @@ export function supabaseConfig() {
 }
 
 export function isDemo() {
-  return process.env.NODE_ENV === "development" &&
+  const sampleEnvironment = process.env.NODE_ENV === "development" ||
+    (process.env.VERCEL_ENV === "preview" && process.env.WHALE_DEMO_MODE === "1");
+  return sampleEnvironment &&
     !process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 }
 

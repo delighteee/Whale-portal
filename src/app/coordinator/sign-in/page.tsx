@@ -25,8 +25,8 @@ export default async function CoordinatorSignIn({ searchParams }: { searchParams
     <section className="detail-card coordinator-auth">
       <h1>Coordinator sign-in</h1>
       <p>Use your authorized staff email to receive a sign-in link.</p>
-      {!configured && <p id="coordinator-setup">Connect Supabase to enable coordinator sign-in.</p>}
-      {status && Object.hasOwn(messages, status) && <p role="status">{messages[status]}</p>}
+      {!configured && <p id="coordinator-setup" role="alert">Connect Supabase to enable coordinator sign-in.</p>}
+      {status && Object.hasOwn(messages, status) && <p role={status === "sent" ? "status" : "alert"}>{messages[status]}</p>}
       <form action={sendCoordinatorSignInLink} className="auth-form" aria-describedby={configured ? undefined : "coordinator-setup"}>
         <label htmlFor="staff-email">Staff email</label>
         <input id="staff-email" type="email" name="email" autoComplete="email" maxLength={254} required disabled={!configured} />
