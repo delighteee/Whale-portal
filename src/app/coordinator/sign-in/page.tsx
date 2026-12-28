@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   invalid: "Enter a valid email address.",
   expired: "The sign-in link is invalid or expired. Request a new link.",
   access: "This account doesn’t have coordinator access. Use your authorized staff email.",
+  "email-error": "We couldn’t send the sign-in link. Check your email provider configuration and try again.",
   "sign-out-failed": "Sign-out was interrupted. Try signing out again.",
 };
 
