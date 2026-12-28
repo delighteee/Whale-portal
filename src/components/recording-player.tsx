@@ -9,6 +9,7 @@ export function RecordingPlayer({ classId, title }: { classId: string; title: st
   const [playback, setPlayback] = useState<Playback>();
   const [startTime, setStartTime] = useState(0);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const player = useRef<MuxPlayerRefAttributes>(null);
 
@@ -16,12 +17,17 @@ export function RecordingPlayer({ classId, title }: { classId: string; title: st
     setStartTime(player.current?.currentTime ?? 0);
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       const response = await fetch(`/api/media/playback/${classId}`, { cache: "no-store", redirect: "error" });
-      if (!response.ok) throw new Error("Playback unavailable");
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Playback access is unavailable.");
+      }
       setPlayback(await response.json());
+      setNotice("Recording ready to play.");
     } catch {
-      setError("Playback access is unavailable. Try again or sign in again.");
+      setError("We couldn’t load this recording. Try again or sign in again.");
     } finally {
       setLoading(false);
     }
@@ -43,7 +49,8 @@ export function RecordingPlayer({ classId, title }: { classId: string; title: st
         {playback ? <RefreshCw size={16} aria-hidden /> : <Play size={16} aria-hidden />}
         {loading ? "Requesting access…" : playback ? "Refresh video access" : "Load recording"}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status" aria-live="polite">{notice}</p>}
+      {error && <p role="alert" aria-live="assertive">{error}</p>}
     </div>
   </>;
 }

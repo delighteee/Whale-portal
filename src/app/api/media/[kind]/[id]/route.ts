@@ -6,7 +6,8 @@ import { isDemo, supabaseConfig } from "@/lib/supabase";
 import type { Playback } from "@/lib/types";
 
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
-const unavailable = () => new Response("Media unavailable", { status: 404, headers });
+const unavailable = (message = "This resource is unavailable.", status = 404) =>
+  Response.json({ error: message }, { status, headers });
 
 export async function GET(_: Request, { params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params;
@@ -26,7 +27,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ kind: stri
   if (resources?.recording_state !== "ready" || !resources.mux_playback_id) return unavailable();
   const keyId = process.env.MUX_SIGNING_KEY_ID;
   const encodedKey = process.env.MUX_SIGNING_PRIVATE_KEY;
-  if (!keyId || !encodedKey) return new Response("Playback is not configured", { status: 503, headers });
+  if (!keyId || !encodedKey) return unavailable("Video playback is not configured yet. Contact your coordinator.", 503);
 
   const playbackId = resources.mux_playback_id;
   const key = createPrivateKey(Buffer.from(encodedKey, "base64"));
@@ -44,7 +45,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ kind: stri
 async function signedPdf(path: string | null | undefined) {
   if (!path) return unavailable();
   const secret = process.env.SUPABASE_SECRET_KEY;
-  if (!secret) return new Response("PDF delivery is not configured", { status: 503, headers });
+  if (!secret) return unavailable("Document delivery is not configured yet. Contact your coordinator.", 503);
   const storage = createClient(supabaseConfig().url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await storage.storage.from("portal-pdfs").createSignedUrl(path, 120);
   if (error) return unavailable();
