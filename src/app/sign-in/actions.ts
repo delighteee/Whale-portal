@@ -17,15 +17,25 @@ async function sendLink(form: FormData, coordinator: boolean) {
 
   const db = await createClient();
   const store = await cookies();
+  if (!coordinator) {
+    store.delete(coordinatorSignInCookie);
+  }
+
+  const { error } = await db.auth.signInWithOtp({
+    email: submitted.trim().toLowerCase(),
+    options: { shouldCreateUser: false },
+  });
+  if (error) {
+    store.delete(coordinatorSignInCookie);
+    redirect(`${path}?status=email-error`);
+  }
+
   if (coordinator) {
     store.set(coordinatorSignInCookie, "1", {
       httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 3600,
     });
-  } else {
-    store.delete(coordinatorSignInCookie);
   }
 
-  await db.auth.signInWithOtp({ email: submitted.trim().toLowerCase(), options: { shouldCreateUser: false } });
   redirect(`${path}?status=sent`);
 }
 
