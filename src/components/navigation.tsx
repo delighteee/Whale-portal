@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, Clapperboard, ClipboardList, House, Settings2 } from "lucide-react";
 
 export function Brand() {
-  return <Link href="/" className="brand">
+  return <a href="https://whalefellowship.com" className="brand">
     <Image src="/brand/whale-logo.png" alt="WHALE Fellowship home" width={158} height={38} unoptimized />
-  </Link>;
+  </a>;
 }
 
 export function Navigation({ coordinator }: { coordinator: boolean }) {
