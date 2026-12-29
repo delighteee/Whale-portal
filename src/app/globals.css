@@ -83,6 +83,11 @@ p { max-width: 67ch; color: var(--ink-muted); }
 .portal-account { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-left: auto; white-space: nowrap; }
 .portal-account > span { font: 500 .75rem/1.4 var(--font-mono); }
 .portal-account small { color: var(--ink-muted); font-size: .72rem; }
+.portal-profile { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.portal-avatar { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 .72rem/1 var(--font-mono); }
+.portal-profile-copy { display: grid; min-width: 0; line-height: 1.2; }
+.portal-profile-copy strong { overflow: hidden; max-width: 12rem; text-overflow: ellipsis; font-size: .82rem; }
+.portal-profile-copy small { overflow: hidden; max-width: 14rem; text-overflow: ellipsis; }
 .mobile-coordinator, .mobile-nav-label { display: none; }
 
 .main {
@@ -292,6 +297,7 @@ p { max-width: 67ch; color: var(--ink-muted); }
   .portal-account { justify-content: flex-end; gap: .1rem .45rem; }
   .portal-account > span { font-size: .72rem; }
   .portal-account small { display: none; }
+  .portal-account .portal-profile-copy small { display: block; max-width: 11rem; font-size: .66rem; }
   .portal-account .text-action, .mobile-coordinator { min-height: 44px; }
   .mobile-coordinator {
     display: inline-flex;

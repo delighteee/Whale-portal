@@ -15,8 +15,17 @@ export const getAuthenticatedPortal = cache(async () => {
   if (!supabaseIsConfigured()) return null;
   const db = await createClient();
   const { data, error } = await db.auth.getClaims();
-  const userId = data?.claims.sub;
+  const claims = data?.claims as Record<string, unknown> | undefined;
+  const userId = typeof claims?.sub === "string" ? claims.sub : undefined;
   if (error || !userId) return null;
+
+  const metadata = claims?.user_metadata && typeof claims.user_metadata === "object"
+    ? claims.user_metadata as Record<string, unknown>
+    : {};
+  const profileName = [metadata.full_name, metadata.name].find((value): value is string =>
+    typeof value === "string" && value.trim().length > 0,
+  )?.trim();
+  const email = typeof claims?.email === "string" ? claims.email : "";
 
   const [memberships, coordinator] = await Promise.all([
     db.from("cohort_memberships").select("cohort_id").eq("user_id", userId).eq("active", true),
@@ -38,12 +47,20 @@ export const getAuthenticatedPortal = cache(async () => {
     enrolled: ids.length > 0,
     cohort: cohorts.data.length === 1 ? cohorts.data[0].name : cohorts.data.length ? "Your cohorts" : "Coordinator",
     timeZone: cohorts.data[0]?.time_zone ?? "UTC",
+    profile: { name: (profileName ?? email.split("@")[0]) || "Fellow", email },
   };
 });
 
 export const getPortal = cache(async () => {
   if (isDemo()) {
-    return { demo: true as const, now: demoNow, coordinator: false, cohort: "WHALE 2026", timeZone: "Africa/Lagos" };
+    return {
+      demo: true as const,
+      now: demoNow,
+      coordinator: false,
+      cohort: "WHALE 2026",
+      timeZone: "Africa/Lagos",
+      profile: { name: "Sample fellow", email: "fellow@example.com" },
+    };
   }
   const portal = await getAuthenticatedPortal();
   if (!portal) redirect("/sign-in");
