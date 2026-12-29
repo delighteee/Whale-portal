@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { AssignmentDraft, ScheduleDraft } from "@/components/coordinator/draft-forms";
 import { MediaPreview } from "@/components/coordinator/media-preview";
 import { RosterPreview } from "@/components/coordinator/roster-preview";
+import { StudentInvites } from "@/components/coordinator/student-invites";
 import { CoordinatorNav, coordinatorSections, StaffPanel } from "@/components/coordinator/ui";
 import { SessionDate } from "@/components/session-date";
 import {
   coordinatorAssignments, coordinatorAvailability, coordinatorClasses, coordinatorCohorts,
   coordinatorEnrollments, coordinatorMaterials, coordinatorNotifications, requireCoordinator,
 } from "@/lib/coordinator";
+import { enrollmentInvitationConfig } from "@/lib/enrollment-invitations";
 import "../coordinator.css";
 
 const sections = { enrollment: Enrollment, materials: Materials, assignments: Assignments, schedule: Schedule, notifications: Notifications };
@@ -38,18 +40,24 @@ export default async function CoordinatorSection({ params, searchParams }: {
 async function Enrollment() {
   const [cohorts, enrollments] = await Promise.all([coordinatorCohorts(), coordinatorEnrollments()]);
   return <div className="staff-columns">
-    <StaffPanel title="Cohort membership">
-      {cohorts.length ? <ul className="staff-records">{cohorts.map((cohort) => {
-        const members = enrollments.filter((entry) => entry.cohort_id === cohort.id);
-        const active = members.filter((entry) => entry.active).length;
-        return <li key={cohort.id}><strong>{cohort.name}</strong>
-          <span>{active} active · {members.length - active} inactive</span>
-        </li>;
-      })}</ul> : <p>No cohorts are set up yet.</p>}
+    <StaffPanel title="Invite students">
+      {cohorts.length ? <StudentInvites cohorts={cohorts.map(({ id, name }) => ({ id, name }))}
+        configured={Boolean(enrollmentInvitationConfig())} /> : <p>Add a cohort before inviting students.</p>}
     </StaffPanel>
-    <StaffPanel title="Roster CSV preview">
-      {cohorts.length ? <RosterPreview cohorts={cohorts.map(({ name }) => name)} /> : <p>Add a cohort before checking a roster.</p>}
-    </StaffPanel>
+    <div className="staff-stack">
+      <StaffPanel title="Cohort membership">
+        {cohorts.length ? <ul className="staff-records">{cohorts.map((cohort) => {
+          const members = enrollments.filter((entry) => entry.cohort_id === cohort.id);
+          const active = members.filter((entry) => entry.active).length;
+          return <li key={cohort.id}><strong>{cohort.name}</strong>
+            <span>{active} active · {members.length - active} inactive</span>
+          </li>;
+        })}</ul> : <p>No cohorts are set up yet.</p>}
+      </StaffPanel>
+      <StaffPanel title="Roster CSV preview">
+        {cohorts.length ? <RosterPreview cohorts={cohorts.map(({ name }) => name)} /> : <p>Add a cohort before checking a roster.</p>}
+      </StaffPanel>
+    </div>
   </div>;
 }
 

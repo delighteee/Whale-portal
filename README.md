@@ -34,6 +34,12 @@ With the app linked to a Vercel project, deploy a preview using `vercel deploy -
 - **Scheduling** has tables for instructor windows and date overrides. Database constraints reject overlapping scheduled sessions for the same instructor or cohort. Availability validation, impact review, and reschedule/cancel workflows are still to be implemented.
 - **Notifications** records each RSVP state change and its outbox event in one transaction. Email delivery through Resend, worker retries, and schedule-change notifications are still to be implemented.
 - **Coordinator sign-in** at `/coordinator/sign-in` uses the same Supabase magic-link template as fellow sign-in. Create the staff Auth user and add its user ID to `public.coordinators`. Staff land at `/coordinator` after confirming their link. Every workspace route checks that the user still holds the coordinator role. Sample mode includes fellow pages only.
-- **Coordinator workspace** has staff-only views for enrollment, class materials, assignments, instructor availability, and the notification outbox. The roster checks, MP4/PDF previews, assignment drafts, and proposed class times run in the browser. Importing enrollments, saving drafts, publishing, and provider uploads still require backend workflows.
+- **Coordinator workspace** has staff-only views for enrollment, class materials, assignments, instructor availability, and the notification outbox. Coordinators can invite students by email in Enrollment. CSV roster checks, MP4/PDF previews, assignment drafts, and proposed class times run in the browser. CSV imports, saving drafts, publishing, and provider uploads still require backend workflows.
+
+## Send student invitations
+
+Set the server-only `SUPABASE_SECRET_KEY` and `RESEND_API_KEY`, set `WHALE_INVITE_FROM` to a sender on a verified Resend domain, and set `WHALE_PORTAL_URL` to the public HTTPS origin students can reach. Turn off click tracking for invitation emails so their private sign-in links reach the portal directly.
+
+In **Coordinator → Enrollment → Invite students**, select a cohort, enter up to 20 email addresses, and send invitations. Inviting a student activates their access to that cohort. Enrollment stays active if email sending cannot be confirmed. Review the result for each address and retry the affected addresses if needed. Students open the invitation and select **Open fellowship portal** to sign in.
 
 The production build requires Supabase configuration at runtime. Sample content is only used by the development preview. Verify invite and cohort access, playback from an actual Zoho export, private PDF delivery, and token expiry in a connected test environment before using real cohort data.
