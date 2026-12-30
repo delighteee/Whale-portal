@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/navigation";
+import { FeedbackToast } from "@/components/feedback-toast";
 import { isDemo } from "@/lib/supabase";
 import { sendSignInLink, signOut } from "./actions";
 
@@ -20,7 +21,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
     <Brand />
     <section className="detail-card">
       <h1>Sign in</h1><p>Use the email address on your fellowship roster.</p>
-      {status && Object.hasOwn(messages, status) && <p role={status === "sent" ? "status" : "alert"}>{messages[status]}</p>}
+      {status && Object.hasOwn(messages, status) && <FeedbackToast message={messages[status]} tone={status === "sent" ? "success" : "error"} />}
       {isDemo() ? <Link href="/" className="button">Open local preview</Link> :
         <form action={sendSignInLink} className="auth-form">
           <label htmlFor="email">Enrollment email</label>
