@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sendCoordinatorSignInLink, signOutCoordinator } from "@/app/sign-in/actions";
 import { Brand } from "@/components/navigation";
+import { FeedbackToast } from "@/components/feedback-toast";
 import { getAuthenticatedPortal } from "@/lib/portal";
 import { supabaseIsConfigured } from "@/lib/supabase";
 
@@ -27,7 +28,7 @@ export default async function CoordinatorSignIn({ searchParams }: { searchParams
       <h1>Coordinator sign-in</h1>
       <p>Use your authorized staff email to receive a sign-in link.</p>
       {!configured && <p id="coordinator-setup" role="alert">Connect Supabase to enable coordinator sign-in.</p>}
-      {status && Object.hasOwn(messages, status) && <p role={status === "sent" ? "status" : "alert"}>{messages[status]}</p>}
+      {status && Object.hasOwn(messages, status) && <FeedbackToast message={messages[status]} tone={status === "sent" ? "success" : "error"} />}
       <form action={sendCoordinatorSignInLink} className="auth-form" aria-describedby={configured ? undefined : "coordinator-setup"}>
         <label htmlFor="staff-email">Staff email</label>
         <input id="staff-email" type="email" name="email" autoComplete="email" maxLength={254} required disabled={!configured} />
